@@ -158,6 +158,11 @@ rss:
       url: "https://nextjs.org/feed.xml"
       max_age_days: 7                 # 官方博客更新较慢，保留 7 天内文章
 
+    - id: "aihot-daily"
+      name: "AIHOT 日报"
+      url: "https://aihot.news/feed/daily.xml"
+      max_age_days: 3                 # 每日一篇精选日报，保留最近 3 天
+
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
@@ -310,7 +315,7 @@ display:
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
     platforms: []                                # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
-    rss_feeds: ["openai"]                        # RSS 源 ID 列表（如 ["hacker-news"]）
+    rss_feeds: ["openai", "aihot-daily"]         # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 10                                # 每个源最多展示条数（0=不限制）
 
 
