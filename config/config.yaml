@@ -149,6 +149,7 @@ rss:
       name: "OpenAI News"
       url: "https://openai.com/news/rss.xml"
       max_age_days: 7                 # 官方博客更新频率适中，保留 7 天内文章
+      max_items: 8                    # 最多保留最新 8 条
 
     - id: "nextjs"
       name: "Next.js Blog"
@@ -159,11 +160,13 @@ rss:
       name: "AIHOT 精选"
       url: "https://aihot.news/feed.xml"
       max_age_days: 1                 # AIHOT 精选单条摘要，只看最近 1 天
+      max_items: 5                    # 最多保留最新 5 条
 
     - id: "aihot-daily"
       name: "AIHOT 日报"
       url: "https://aihot.news/feed/daily.xml"
-      max_age_days: 3                 # 每日一篇精选日报，保留最近 3 天
+      max_age_days: 5                 # 每日一篇精选日报，保留最近 5 天
+      max_items: 5                    # 最多保留最新 5 条
 
     # 自定义源示例
     # - id: "custom-feed"
