@@ -98,34 +98,16 @@ platforms:
       name: "远景论坛 - Win11"
       expected_domain: "pcbeta.com"
 
-    # === 国内综合、社区与泛娱乐 ===
+    # === 国内综合与专业社区 ===
     - id: "zhihu"
       name: "知乎"
       expected_domain: "zhihu.com"
-    - id: "weibo"
-      name: "微博"
-      expected_domain: "weibo.com"
-    - id: "douyin"
-      name: "抖音"
-      expected_domain: "douyin.com"
-    - id: "toutiao"
-      name: "今日头条"
-      expected_domain: "toutiao.com"
-    - id: "baidu"
-      name: "百度热搜"
-      expected_domain: "baidu.com"
     - id: "thepaper"
       name: "澎湃新闻"
       expected_domain: "thepaper.cn"
     - id: "ifeng"
       name: "凤凰网"
       expected_domain: "ifeng.com"
-    - id: "bilibili-hot-search"
-      name: "bilibili 热搜"
-      expected_domain: "bilibili.com"
-    - id: "tieba"
-      name: "百度贴吧"
-      expected_domain: "baidu.com"
     - id: "freebuf"
       name: "FreeBuf - 网络安全"
       expected_domain: "freebuf.com"
@@ -138,17 +120,11 @@ platforms:
     - id: "chongbuluo-latest"
       name: "虫部落 - 最新"
       expected_domain: "chongbuluo.com"
-    - id: "douban"
-      name: "豆瓣 - 热门电影"
-      expected_domain: "douban.com"
 
-    # === 国际与游戏 ===
+    # === 国际资讯 ===
     - id: "zaobao"
       name: "联合早报"
       expected_domain: "zaochenbao.com"
-    - id: "steam"
-      name: "Steam - 在线人数"
-      expected_domain: "steampowered.com"
 
 
 
