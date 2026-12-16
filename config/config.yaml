@@ -310,7 +310,7 @@ display:
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
     platforms: []                                # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
-    rss_feeds: ["openai", "nextjs"]              # RSS 源 ID 列表（如 ["hacker-news"]）
+    rss_feeds: ["openai"]                        # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 10                                # 每个源最多展示条数（0=不限制）
 
 
