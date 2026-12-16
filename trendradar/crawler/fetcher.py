@@ -24,6 +24,9 @@ class DataFetcher:
     # 默认 API 地址（newsnow 项目: https://github.com/ourongxing/newsnow）
     DEFAULT_API_URL = "https://newsnow.busiyi.world/api/s"
 
+    # AIHOT 官方热点榜 API（对应 https://aihot.news/hot）
+    AIHOT_HOT_API_URL = "https://aihot.news/api/v1/hot-topics"
+
     # 默认请求头
     DEFAULT_HEADERS = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
@@ -83,6 +86,64 @@ class DataFetcher:
                     return f"{hostname} (来自 {url})"
         return None
 
+    def _fetch_aihot_hot(
+        self,
+        id_value: str,
+        alias: str,
+        max_retries: int = 2,
+        min_retry_wait: int = 3,
+        max_retry_wait: int = 5,
+    ) -> Tuple[Optional[str], str, str]:
+        """从 AIHOT 官方 /api/v1/hot-topics 获取按热度排名的 Top 榜单并转为标准格式"""
+        proxies = {"http": self.proxy_url, "https": self.proxy_url} if self.proxy_url else None
+        headers = {**self.DEFAULT_HEADERS, "Accept-Encoding": "gzip, deflate"}
+
+        retries = 0
+        while retries <= max_retries:
+            try:
+                response = requests.get(
+                    self.AIHOT_HOT_API_URL,
+                    proxies=proxies,
+                    headers=headers,
+                    timeout=10,
+                )
+                response.raise_for_status()
+                raw = response.json()
+                raw_items = raw.get("items") or []
+                raw_items = sorted(raw_items, key=lambda x: x.get("rank", 9999))
+
+                normalized_items = []
+                for item in raw_items:
+                    title = str(item.get("title") or "").strip()
+                    if not title:
+                        continue
+                    links = item.get("links") or {}
+                    story_url = links.get("story") or links.get("aihot") or links.get("original") or ""
+                    mobile_url = links.get("aihot") or story_url
+                    normalized_items.append({
+                        "title": title,
+                        "url": story_url,
+                        "mobileUrl": mobile_url,
+                    })
+
+                print(f"获取 {id_value} 成功（AIHOT 官方热度榜，共 {len(normalized_items)} 条）")
+                payload = json.dumps(
+                    {"status": "success", "id": id_value, "items": normalized_items},
+                    ensure_ascii=False,
+                )
+                return payload, id_value, alias
+            except Exception as e:
+                retries += 1
+                if retries <= max_retries:
+                    wait_time = random.uniform(min_retry_wait, max_retry_wait) + (retries - 1) * random.uniform(1, 2)
+                    print(f"请求 {id_value} 失败: {e}. {wait_time:.2f}秒后重试...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"请求 {id_value} 失败: {e}")
+                    return None, id_value, alias
+
+        return None, id_value, alias
+
     def fetch_data(
         self,
         id_info: Union[str, Tuple[str, str]],
@@ -107,6 +168,11 @@ class DataFetcher:
         else:
             id_value = id_info
             alias = id_value
+
+        if id_value == "aihot-hot":
+            return self._fetch_aihot_hot(
+                id_value, alias, max_retries, min_retry_wait, max_retry_wait
+            )
 
         url = f"{self.api_url}?id={id_value}&latest"
 

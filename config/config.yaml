@@ -67,6 +67,9 @@ platforms:
                                         # 如果你自行部署了 newsnow，填入你的地址，如: https://your-domain.com/api/s
   sources:
     # === 科技与开发者 ===
+    - id: "aihot-hot"
+      name: "AIHOT 热点榜"
+      expected_domain: "aihot.news"
     - id: "github-trending-today"
       name: "GitHub Today"
       expected_domain: "github.com"
@@ -155,12 +158,6 @@ rss:
       name: "Next.js Blog"
       url: "https://nextjs.org/feed.xml"
       max_age_days: 7                 # 官方博客更新较慢，保留 7 天内文章
-
-    - id: "aihot-featured"
-      name: "AIHOT 精选"
-      url: "https://aihot.news/feed.xml"
-      max_age_days: 1                 # AIHOT 精选单条摘要，只看最近 1 天
-      max_items: 5                    # 最多保留最新 5 条
 
     - id: "aihot-daily"
       name: "AIHOT 日报"
@@ -319,7 +316,7 @@ display:
   # 独立展示区：将指定平台/RSS 完整展示，不受关键词过滤
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
-    platforms: []                                # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
+    platforms: ["aihot-hot"]                     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
     rss_feeds: ["openai", "aihot-daily"]         # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 10                                # 每个源最多展示条数（0=不限制）
 
