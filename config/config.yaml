@@ -183,7 +183,7 @@ rss:
 
     - id: "openai"
       name: "OpenAI News"
-      url: "https://openai.com/blog/rss.xml"
+      url: "https://openai.com/news/rss.xml"
       max_age_days: 7                 # 官方博客更新频率适中，保留 7 天内文章
 
     - id: "nextjs"
