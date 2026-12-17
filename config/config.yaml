@@ -70,6 +70,9 @@ platforms:
     - id: "aihot-hot"
       name: "AIHOT 热点榜"
       expected_domain: "aihot.news"
+    - id: "hf-papers"
+      name: "Hugging Face 热门论文"
+      expected_domain: "huggingface.co"
     - id: "github-trending-today"
       name: "GitHub Today"
       expected_domain: "github.com"
@@ -316,7 +319,7 @@ display:
   # 独立展示区：将指定平台/RSS 完整展示，不受关键词过滤
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
-    platforms: ["aihot-hot"]                     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
+    platforms: ["aihot-hot", "hf-papers"]        # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
     rss_feeds: ["openai", "aihot-daily"]         # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 10                                # 每个源最多展示条数（0=不限制）
 

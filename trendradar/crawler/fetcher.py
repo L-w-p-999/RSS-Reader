@@ -27,6 +27,10 @@ class DataFetcher:
     # AIHOT 官方热点榜 API（对应 https://aihot.news/hot）
     AIHOT_HOT_API_URL = "https://aihot.news/api/v1/hot-topics"
 
+    # Hugging Face Papers Trending API（对应 https://huggingface.co/papers/trending）
+    HF_PAPERS_API_URL = "https://huggingface.co/api/daily_papers?sort=trending&limit=20"
+    HF_PAPERS_TOP_N = 8
+
     # 默认请求头
     DEFAULT_HEADERS = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
@@ -144,6 +148,66 @@ class DataFetcher:
 
         return None, id_value, alias
 
+    def _fetch_hf_papers(
+        self,
+        id_value: str,
+        alias: str,
+        max_retries: int = 2,
+        min_retry_wait: int = 3,
+        max_retry_wait: int = 5,
+    ) -> Tuple[Optional[str], str, str]:
+        """从 Hugging Face Papers Trending API 获取热门论文并按点赞数取 Top N"""
+        proxies = {"http": self.proxy_url, "https": self.proxy_url} if self.proxy_url else None
+
+        retries = 0
+        while retries <= max_retries:
+            try:
+                response = requests.get(
+                    self.HF_PAPERS_API_URL,
+                    proxies=proxies,
+                    headers=self.DEFAULT_HEADERS,
+                    timeout=15,
+                )
+                response.raise_for_status()
+                raw_items = response.json() or []
+                raw_items = sorted(
+                    raw_items,
+                    key=lambda x: (x.get("paper") or {}).get("upvotes", 0),
+                    reverse=True,
+                )[: self.HF_PAPERS_TOP_N]
+
+                normalized_items = []
+                for item in raw_items:
+                    paper = item.get("paper") or {}
+                    paper_id = str(paper.get("id") or "").strip()
+                    title = str(paper.get("title") or item.get("title") or "").strip()
+                    if not title or not paper_id:
+                        continue
+                    paper_url = f"https://huggingface.co/papers/{paper_id}"
+                    normalized_items.append({
+                        "title": title,
+                        "url": paper_url,
+                        "mobileUrl": paper_url,
+                    })
+
+                print(f"获取 {id_value} 成功（HF Papers Trending 点赞 Top {len(normalized_items)}）")
+                payload = json.dumps(
+                    {"status": "success", "id": id_value, "items": normalized_items},
+                    ensure_ascii=False,
+                )
+                return payload, id_value, alias
+            except Exception as e:
+                retries += 1
+                if retries <= max_retries:
+                    wait_time = random.uniform(min_retry_wait, max_retry_wait) + (retries - 1) * random.uniform(1, 2)
+                    print(f"请求 {id_value} 失败: {e}. {wait_time:.2f}秒后重试...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"请求 {id_value} 失败: {e}")
+                    return None, id_value, alias
+
+        return None, id_value, alias
+
     def fetch_data(
         self,
         id_info: Union[str, Tuple[str, str]],
@@ -171,6 +235,10 @@ class DataFetcher:
 
         if id_value == "aihot-hot":
             return self._fetch_aihot_hot(
+                id_value, alias, max_retries, min_retry_wait, max_retry_wait
+            )
+        if id_value == "hf-papers":
+            return self._fetch_hf_papers(
                 id_value, alias, max_retries, min_retry_wait, max_retry_wait
             )
 
