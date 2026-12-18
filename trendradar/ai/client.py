@@ -7,6 +7,7 @@ AI 客户端模块
 """
 
 import os
+import time
 from typing import Any, Dict, List
 
 from litellm import completion
@@ -100,18 +101,27 @@ class AIClient:
             if key not in params:
                 params[key] = value
 
-        # 调用 LiteLLM
-        response = completion(**params)
+        # 调用 LiteLLM（若返回空正文则自动重试 1 次，规避推理模型/中转站偶发空回）
+        content = ""
+        for attempt in range(2):
+            response = completion(**params)
 
-        # 提取响应内容
-        # 某些模型/提供商返回 list（内容块）而非 str，统一转为 str
-        content = response.choices[0].message.content
-        if isinstance(content, list):
-            content = "\n".join(
-                item.get("text", str(item)) if isinstance(item, dict) else str(item)
-                for item in content
-            )
-        return content or ""
+            # 提取响应内容
+            # 某些模型/提供商返回 list（内容块）而非 str，统一转为 str
+            raw_content = response.choices[0].message.content
+            if isinstance(raw_content, list):
+                raw_content = "\n".join(
+                    item.get("text", str(item)) if isinstance(item, dict) else str(item)
+                    for item in raw_content
+                )
+            content = raw_content or ""
+            if content.strip():
+                return content
+            if attempt == 0:
+                print("[AI] 收到空响应，2 秒后自动重试一次...")
+                time.sleep(2)
+
+        return content
 
     def validate_config(self) -> tuple[bool, str]:
         """
